@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Namruth S, embedded systems engineer</title>
+<meta name="description" content="Firmware, electronics and robotics by Namruth S, Bengaluru. Pressure control, a LoRa mapping rover, classroom energy meters and a 12-joint quadruped, with what was measured and what is still open.">
+<meta property="og:title" content="Namruth S, embedded systems engineer">
+<meta property="og:description" content="Machines that sense, decide and move. With what was measured, and what is still open.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://exotic-namruth.github.io/">
+<meta property="og:image" content="https://exotic-namruth.github.io/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dde1e0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a2023" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='1.6' fill='%231a2023'/%3E%3Cg fill='%23f04a62'%3E%3Ccircle cx='2' cy='2' r='.6'/%3E%3Ccircle cx='2' cy='4' r='.6'/%3E%3Ccircle cx='2' cy='6' r='.6'/%3E%3Ccircle cx='4' cy='4' r='.6'/%3E%3Ccircle cx='6' cy='2' r='.6'/%3E%3Ccircle cx='6' cy='4' r='.6'/%3E%3Ccircle cx='6' cy='6' r='.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="hero">
+  <div class="hero-text">
+    <h1>Namruth S</h1>
+    <p class="lede">I build embedded systems: the firmware, the electronics around it, and the software people use to run it.</p>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#background">Background</a>
+      <a href="https://github.com/exotic-namruth">GitHub</a>
+      <a href="https://www.linkedin.com/in/namruth-s-80122b31a">LinkedIn</a>
+      <a href="mailto:exotic.namruth@gmail.com">Email</a>
+    </nav>
+  </div>
+  <figure class="survey">
+    <canvas id="map" role="img" aria-label="Map of two rooms, drawn dot by dot as the simulated rover explores them and drives back to its starting point"></canvas>
+    <figcaption>
+      <div class="scrub">
+        <button id="replay" type="button">Replay</button>
+        <input id="time" type="range" min="0" max="1000" value="1000" aria-label="Position in the mission">
+        <output id="clock" for="time"></output>
+      </div>
+      <p>My rover's mapping software exploring two rooms it has never seen, then driving home. This is a recording of the real code in its simulator. <a href="#locust">What the real rover has done</a></p>
+    </figcaption>
+  </figure>
+</header>
+
+<main id="work">
+
+<article class="job" id="rig">
+  <div class="text">
+    <h2>Gas pressure test rig</h2>
+    <p class="what">Raises a sealed chamber to an exact pressure, holds it there, and catches the moment a sample gives way.</p>
+    <p>Rigs like this usually need a proportional regulator, which is expensive. This one uses two ordinary on/off solenoid valves. The firmware learns how much each millisecond of valve opening moves the pressure, then sizes the next pulse to close 60% of the remaining error.</p>
+    <p>A hardware timer closes the valves, so a stalled task can't hold one open. Trips latch until someone clears them. Operators run it from a phone, over the controller's own Wi-Fi.</p>
+    <dl class="facts">
+      <dt>Measured on the rig</dt>
+      <dd>Steps from 1 to 4 bar each reached in 3 to 4 seconds, then held within ±0.10 bar for 94 to 99% of the time.</dd>
+      <dt>Still open</dt>
+      <dd>The full client acceptance run. It is a test instrument, not a certified safety device.</dd>
+      <dt>Built with</dt>
+      <dd>ESP32-S3, FreeRTOS, C++, 4–20 mA pressure transmitter, MOSFET valve drivers</dd>
+    </dl>
+  </div>
+  <div class="figs">
+    <figure class="live">
+      <canvas id="press" role="img" aria-label="Chart of chamber pressure following the target in small valve pulses"></canvas>
+      <figcaption>
+        <label for="target">Target <output id="tval">2.0 bar</output></label>
+        <input id="target" type="range" min="1" max="4" step="0.1" value="2">
+        <p>Move the target. This is a simplified model of the pulse logic running in your browser, not rig data.</p>
+      </figcaption>
+    </figure>
+    <figure><img src="img/rig-board.webp" width="606" height="461" loading="lazy" alt="Hand-soldered controller board with an ESP32-S3, two MOSFET valve drivers and a buck converter"><figcaption>An early controller board. Later versions log to on-board flash and drop the SD card.</figcaption></figure>
+  </div>
+</article>
+
+<article class="job flip" id="locust">
+  <div class="text">
+    <h2>L.O.C.U.S.T. rover</h2>
+    <p class="what">A six-wheel rover that maps a room by itself and reports back over long-range radio, with no Wi-Fi.</p>
+    <p>An 8×8 distance sensor sweeps on a turret. The rover matches each sweep against its map, picks an unexplored edge, plans a path and drives. The operator sees the map grow over a 433 MHz LoRa link far too slow for a normal map image, so it travels as small compressed tiles.</p>
+    <p>I wrote a simulator that stands in for every sensor and radio, so the same code runs on a laptop before it runs on the floor.</p>
+    <dl class="facts">
+      <dt>Measured on the rover</dt>
+      <dd>Wheels stop 0.40 to 0.42 seconds after the radio link drops, four times out of four. Odometry within 1 cm over 80 cm. Explored a 1.9 × 1.3 m area and drove back to its start.</dd>
+      <dt>Simulation only</dt>
+      <dd>The two-room mission at the top of this page: 40 m² mapped, 21 m driven, nothing touched, position error under 14 cm.</dd>
+      <dt>Still open</dt>
+      <dd>A cluttered, classroom-sized room. The simulated rover still gets stuck among chair legs.</dd>
+      <dt>Built with</dt>
+      <dd>Raspberry Pi 4, Python, NumPy, ESP32 and ESP8266 radio bridges, VL53L5CX, MPU6050, SX1278</dd>
+    </dl>
+  </div>
+  <div class="figs">
+    <figure><img src="img/rover-top.webp" width="1400" height="852" loading="lazy" alt="The rover from above: black printed body, six wheels, round sensor turret and antenna"><figcaption>The round turret carries the distance sensor.</figcaption></figure>
+    <figure class="small"><img src="img/rover-front.webp" width="1000" height="941" loading="lazy" alt="The rover on a tiled floor, showing its rocker-bogie suspension"></figure>
+  </div>
+</article>
+
+<article class="job wide" id="seos">
+  <div class="text">
+    <h2>SEOS classroom energy system</h2>
+    <p class="what">Shows a class the electricity it is wasting, while it is wasting it.</p>
+    <p>Each room has a mains energy meter, a radar sensor that notices people even when they sit still, and a touch screen. If power is on and nobody is there, the screen says so and the room loses points to the class next door. Rooms keep working if the central unit is off, and nothing needs the internet.</p>
+  </div>
+  <dl class="facts">
+    <dt>Deployed</dt>
+    <dd>Two classrooms and a central unit at Delhi Public School Bangalore North, installed after a 20-day build. I was one of two student technical leads at the REVA AICTE IDEA Lab.</dd>
+    <dt>Outcome</dt>
+    <dd>It was the technology in the school's entry to the 10th 1M1B Impact Summit at the United Nations in Geneva, where the school won Best School Delegation, November 2026.</dd>
+    <dt>Built with</dt>
+    <dd>ESP32, ESP32-S3, ESP-NOW, PZEM-004T meter, mmWave radar, TFT touch displays</dd>
+  </dl>
+</article>
+
+<article class="job" id="raikkonen">
+  <div class="text">
+    <h2>RÄIQKÖNEN quadruped</h2>
+    <p class="what">A four-legged robot with twelve joints, built to work on walking where wheels give up.</p>
+    <p>You give the controller a foot position and it solves the joint angles. Gaits are described as timing and foot paths, so crawl, walk, trot and bound share one engine. The body shifts its weight away from whichever foot is in the air.</p>
+    <p>A desktop control centre connects to the robot and shows foot positions live. Built with a team at M.N. Technical Institute.</p>
+    <dl class="facts">
+      <dt>Implemented</dt>
+      <dd>Inverse kinematics, five foot-path shapes, four gaits, posture control and per-joint calibration.</dd>
+      <dt>Still open</dt>
+      <dd>Joint control is open loop. Balance from a motion sensor and a faster control loop come next.</dd>
+      <dt>Built with</dt>
+      <dd>Raspberry Pi, Python, PCA9685 servo driver, Electron</dd>
+    </dl>
+  </div>
+  <div class="figs">
+    <figure class="live">
+      <canvas id="leg" tabindex="0" role="img" aria-label="Side view of one robot leg. Drag the foot, or use the arrow keys, and the joints follow."></canvas>
+      <figcaption>
+        <div class="row"><button id="step" type="button">Take steps</button><output id="angles"></output></div>
+        <p>Drag the foot. These are the robot's own leg lengths and its own equations.</p>
+      </figcaption>
+    </figure>
+    <figure><img src="img/raikkonen.webp" width="899" height="906" loading="lazy" alt="The black four-legged robot standing on a workbench by a window"></figure>
+  </div>
+</article>
+
+<article class="job flip" id="meetmark">
+  <div class="text">
+    <h2>MeetMark attendance</h2>
+    <p class="what">Proves that a person was in the room, not just that their phone was.</p>
+    <p>A small beacon in the room broadcasts a code that changes every 20 seconds. The phone app signs it with a key locked in secure hardware, and that key only works after a fingerprint. A copied code or a borrowed login is not enough.</p>
+    <p>For people without a phone I designed and printed a handheld fingerprint pad.</p>
+    <dl class="facts">
+      <dt>Running</dt>
+      <dd>Server, teacher dashboard and audit log are live, and the pad records check-ins.</dd>
+      <dt>Still open</dt>
+      <dd>A full classroom trial of the new beacon with many phones.</dd>
+      <dt>Built with</dt>
+      <dd>ESP32, Bluetooth LE, HMAC-SHA256, Kotlin, Android Keystore, Node.js, 3D-printed enclosure</dd>
+    </dl>
+  </div>
+  <div class="figs pair">
+    <figure><img src="img/pad-model.webp" width="900" height="1035" loading="lazy" alt="CAD model of the fingerprint pad with an angled head and orange trim"><figcaption>Designed</figcaption></figure>
+    <figure><img src="img/pad-print.webp" width="1000" height="1222" loading="lazy" alt="The printed fingerprint pad held in one hand"><figcaption>First print</figcaption></figure>
+  </div>
+</article>
+
+<section class="more" aria-labelledby="more-h">
+  <h2 id="more-h">Also built</h2>
+  <ul>
+    <li><h3><a href="https://github.com/exotic-namruth/dvdr-portrait-etching">DVD-R laser etching</a></h3><p>Draws images into the data side of a blank disc using a normal DVD writer. I measured an undocumented 16-sector lag in my drive and reported it to the upstream project.</p></li>
+    <li><h3><a href="https://github.com/exotic-namruth/fumeguard-ai">FumeGuard AI</a></h3><p>Gas detector with live telemetry. I led the hardware. First place, ProtoForge AI 2026, with team NIRVANA.</p></li>
+    <li><h3>AgriSense</h3><p>Drip irrigation controller with four soil probes, a schedule and a phone dashboard, made with REVA's School of Agriculture.</p></li>
+    <li><h3>Roof wind station</h3><p>Solar-powered anemometer that sends readings over ESP-NOW to an offline dashboard with history. In bring-up.</p></li>
+    <li><h3>Sewer inspection robot</h3><p>Team build. Two ESP32s keep video and driving on separate radios, with a watchdog that stops the motors if control is lost.</p></li>
+    <li><h3>Seabed deposit sensor</h3><p>Smart India Hackathon 2026 prototype for spotting metal-rich deposits. Three of four sensing channels confirmed on the bench.</p></li>
+  </ul>
+</section>
+
+<section class="next" aria-labelledby="next-h">
+  <div>
+    <h2 id="next-h">Next: ESP32-P4, no SDK</h2>
+    <p>A servo controller for RÄIQKÖNEN written straight against the chip's registers. My own startup code, linker script and drivers, with no ESP-IDF, Arduino or RTOS underneath. The aim is a joint update that lands on time, every time, and an oscilloscope trace to prove it.</p>
+    <p>Planned, not started.</p>
+  </div>
+  <ol>
+    <li>Boot my own image from the chip's ROM and print over serial</li>
+    <li>Bring up the clocks and a microsecond timer</li>
+    <li>Handle interrupts, and measure their delay on a scope</li>
+    <li>Write GPIO, I²C and PWM drivers</li>
+    <li>Start the second core and give it only the control loop</li>
+    <li>Drive twelve joints at a fixed rate and publish the jitter</li>
+  </ol>
+</section>
+
+<section class="background" id="background" aria-labelledby="bg-h">
+  <h2 id="bg-h">Background</h2>
+  <div class="cols">
+    <dl>
+      <dt>Embedded systems intern</dt><dd>REVA AICTE IDEA Lab, Bengaluru<br>April 2026 to now</dd>
+      <dt>Technical associate, embedded systems</dt><dd>M.N. Technical Institute<br>2024 to now</dd>
+      <dt>B.Tech, Electronics and Computer Engineering</dt><dd>REVA University<br>2025 to now</dd>
+      <dt>Diploma, Electronics and Communication</dt><dd>M.N. Technical Institute<br>2025</dd>
+    </dl>
+    <dl>
+      <dt>Firmware</dt><dd>C, C++, FreeRTOS, ESP32 family, interrupt and timer design, watchdogs, fail-safe states</dd>
+      <dt>Electronics</dt><dd>4–20 mA and analog front ends, MOSFET drivers, motor and servo control, bench bring-up</dd>
+      <dt>Radio and buses</dt><dd>LoRa, Bluetooth LE, ESP-NOW, Wi-Fi, MQTT, I²C, SPI, UART</dd>
+      <dt>Software</dt><dd>Python, NumPy, signal processing, Windows desktop tools and installers, Kotlin, Node.js, Linux</dd>
+      <dt>Mechanical</dt><dd>Fusion 360, SolidWorks, 3D printing</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Have a machine that needs firmware? <a href="mailto:exotic.namruth@gmail.com">exotic.namruth@gmail.com</a></p>
+</footer>
+<script src="run.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
