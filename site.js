@@ -62,7 +62,7 @@ const survey = (() => {
   size();
   $('time').addEventListener('input', e => { cancelAnimationFrame(raf); f = e.target.value / 1000; draw(); });
   $('replay').addEventListener('click', play);
-  if (!still && !location.hash) play();
+  if (!still) { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); play(); } }, { threshold: .4 }); o.observe(cv); }
   return { size, draw };
 })();
 

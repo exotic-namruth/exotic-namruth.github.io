@@ -13,15 +13,13 @@ a:hover{text-decoration-color:var(--mark)}
 img,canvas{display:block;width:100%;height:auto}
 .skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;background:var(--raised);padding:.5rem .8rem;z-index:2}
 
-.hero{padding:clamp(1.5rem,4vw,3.5rem) var(--gut) 0;display:grid;grid-template-columns:minmax(17rem,4fr) 9fr;gap:clamp(1.5rem,4vw,4rem);align-items:end}
-.hero{position:relative}.hero h1{position:absolute;top:clamp(1.5rem,3.4vw,3.6rem);left:var(--gut);z-index:1}
-.hero-text{padding-bottom:7.2rem}
-h1{white-space:nowrap;font:800 clamp(3.2rem,8vw,9rem)/.86 Doto,Archivo,sans-serif;letter-spacing:-.045em;margin-left:-.04em}
-.lede{font-size:clamp(1.15rem,1.55vw,1.4rem);line-height:1.42;margin:1.6rem 0 1.5rem;max-width:25em}
+.hero{padding:clamp(1.5rem,4vw,3.5rem) var(--gut) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(1.5rem,4vw,4rem);align-items:center}
+h1{white-space:nowrap;font:800 clamp(3.2rem,8vw,8.6rem)/.86 Doto,Archivo,sans-serif;letter-spacing:-.045em;margin-left:-.04em}
+.role{font:800 clamp(1.6rem,2.95vw,3.1rem)/1.08 Doto,Archivo,sans-serif;letter-spacing:-.04em;margin-top:1.6rem;text-wrap:balance}
+.lede{font-size:clamp(1.1rem,1.4vw,1.3rem);line-height:1.5;margin:1.3rem 0 1.4rem;max-width:29em}
+.hero-art img{width:100%;height:auto}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem}
 nav a{padding:.3rem 0}
-.survey figcaption{min-height:7.2rem;padding-top:.7rem;color:var(--soft);font-size:.94rem;line-height:1.5}
-.survey figcaption p{max-width:44em;margin-top:.35rem}
 .scrub,.row{display:flex;align-items:center;gap:1rem;color:var(--ink)}
 .scrub input{flex:1}
 output{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -31,14 +29,17 @@ input[type=range]{accent-color:var(--mark);height:2rem;min-width:0;width:100%;cu
 
 .job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:2rem clamp(2rem,6vw,6.5rem);padding:clamp(4.5rem,10vw,9rem) var(--gut) 0;align-items:start;scroll-margin-top:-3rem}
 .flip .text{order:2}.flip{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
-h2{font-weight:650;font-stretch:112%;font-size:clamp(1.75rem,3.1vw,2.7rem);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.group h2.group-h{font:800 clamp(2.6rem,5.6vw,5rem)/1 Doto,Archivo,sans-serif;letter-spacing:-.045em;padding:clamp(5rem,11vw,10rem) var(--gut) 0;display:flex;align-items:center;gap:1.4rem}
+.group-h::after{content:"";flex:1;height:4px;background:radial-gradient(circle,var(--dot) 1.6px,transparent 2px) 0 0/11px 4px}
+.group-h+.job:not(.wide){padding-top:clamp(2rem,4vw,3.5rem)}.group-h+.wide{margin-top:clamp(2rem,4vw,3.5rem)}
+h2,.job h3{font-weight:650;font-stretch:112%;font-size:clamp(1.75rem,3.1vw,2.7rem);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 .what{font-size:1.28rem;line-height:1.4;margin:.8rem 0 1.4rem!important;max-width:28em}
 .text p{max-width:36em}.text p+p{margin-top:.9rem}
 .facts{margin-top:1.8rem;max-width:38em}
 .facts dt{font-weight:650;font-size:.94rem;margin-top:1rem}
 .facts dd{color:var(--soft)}
 .wide{background:var(--raised);margin-top:clamp(4.5rem,10vw,9rem);padding-block:clamp(3rem,6vw,5.5rem)}
-.wide .facts{margin-top:-1rem}
+.wide .facts,.plain .facts{margin-top:-1rem}
 .figs{display:grid;gap:1.4rem}
 .figs img{border-radius:.3rem;background:var(--raised)}
 .figs figcaption{color:var(--soft);font-size:.94rem;line-height:1.5;margin-top:.55rem;max-width:44em}
@@ -51,10 +52,8 @@ h2{font-weight:650;font-stretch:112%;font-size:clamp(1.75rem,3.1vw,2.7rem);line-
 .live p{margin-top:.4rem}
 #leg{cursor:grab;touch-action:none}
 
-.more,.next,.background{padding:clamp(4.5rem,10vw,9rem) var(--gut) 0}
-.more ul{list-style:none;padding:0;margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:2rem clamp(1.5rem,4vw,4rem)}
-h3{font-size:1.15rem;font-weight:650;line-height:1.3}
-.more p,.background dd{color:var(--soft)}.more p{margin-top:.3rem;max-width:34em}
+.next,.background{padding:clamp(4.5rem,10vw,9rem) var(--gut) 0}
+.background dd{color:var(--soft)}
 .next{display:grid;grid-template-columns:1fr 1.12fr;gap:2rem clamp(2rem,6vw,6.5rem)}
 .next p{margin-top:1rem;max-width:36em}
 .next ol{padding-left:1.6rem;font-size:1.12rem}
@@ -65,9 +64,8 @@ footer{margin-top:clamp(4.5rem,10vw,9rem);padding:0 var(--gut) clamp(2.5rem,6vw,
 
 @media(max-width:860px){
   .hero,.job,.flip,.next,.cols{grid-template-columns:minmax(0,1fr)}
-  .hero h1{position:static;font-size:clamp(3.2rem,17vw,7rem)}.hero-text{padding-bottom:0}.flip .text{order:0}
-  .survey{margin-inline:calc(var(--gut)*-.55)}.survey figcaption{padding-inline:calc(var(--gut)*.55)}
-  .wide .facts{margin-top:0}
+  .hero h1{font-size:clamp(3.2rem,17vw,7rem)}.role{font-size:clamp(1.7rem,7.6vw,3rem)}.flip .text{order:0}
+  .wide .facts,.plain .facts{margin-top:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.live,.scrub{display:none}}
